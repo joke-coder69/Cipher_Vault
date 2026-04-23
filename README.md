@@ -1,16 +1,20 @@
-# CipherVault
+# CipherVault Web
 
-CipherVault is a desktop encryption application built with `customtkinter`.
+CipherVault now runs as a Flask website.
 
-## Why deployment failed
+## Features
 
-This repository is a desktop GUI app, not a web app.
+- Text encryption and decryption in browser
+- Image encryption (downloads zip with `.png` + `.meta`)
+- Image decryption (upload encrypted `.png` + matching `.meta`)
+- Health endpoint at `/health`
 
-- Web hosts (Vercel, Netlify, Render web services) expect a web server or static website.
-- `app.py` launches a desktop window with Tkinter and cannot run in a browser.
-- The repo also needed deployment/build metadata (`requirements.txt` and CI workflow), which are now included.
+## Project Entry Points
 
-## Run locally
+- Web app: `app.py`
+- Previous desktop UI: `desktop_app.py`
+
+## Run Locally
 
 ```powershell
 python -m venv .venv
@@ -19,30 +23,32 @@ pip install -r requirements.txt
 python app.py
 ```
 
-## Recommended deployment for this project (Desktop Release)
+Open `http://127.0.0.1:5000`.
 
-Use GitHub Releases to publish a downloadable Windows `.exe`.
+## Deploy as Website (Render)
 
-### What is configured
+This repo includes:
 
-- Workflow file: `.github/workflows/build-windows-exe.yml`
-- Trigger: when you publish a GitHub Release (tag like `v1.0.0`)
-- Output: `CipherVault-windows.zip` attached to the release
+- `Procfile` with `web: gunicorn app:app`
+- `render.yaml` for one-click Render setup
 
-### How to publish
+### Steps
 
-1. Push this repository to GitHub.
-2. Open GitHub -> `Releases` -> `Draft a new release`.
-3. Create a tag (example: `v1.0.0`) and publish.
-4. Wait for the Action run to finish.
-5. Download `CipherVault-windows.zip` from the release assets.
-6. Share that zip; users run `CipherVault.exe` inside it.
+1. Push your latest code to GitHub.
+2. Go to Render -> `New` -> `Blueprint`.
+3. Connect your GitHub repo and select this repository.
+4. Render reads `render.yaml` and creates the web service.
+5. Deploy and open the generated URL.
 
-## Optional: If you want browser/cloud deployment
+## Deploy as Website (Any platform with start command)
 
-To deploy on a public URL, the UI must be rewritten to a web framework like:
+Use:
 
-- `Streamlit` (fastest conversion)
-- `Flask` or `FastAPI` with HTML frontend
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn app:app`
 
-The encryption engine modules can be reused as-is; only the UI layer changes.
+## Notes
+
+- Uploaded files are processed in temporary folders.
+- Max upload size defaults to `20 MB` and can be changed with env var `MAX_UPLOAD_MB`.
+- Set `FLASK_SECRET_KEY` in production.
