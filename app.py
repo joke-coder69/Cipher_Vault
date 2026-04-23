@@ -20,6 +20,7 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY", "ciphervault-dev-secret")
 app.config["MAX_CONTENT_LENGTH"] = (
     int(os.getenv("MAX_UPLOAD_MB", str(DEFAULT_UPLOAD_LIMIT_MB))) * 1024 * 1024
 )
+ASSET_VERSION = int((Path(__file__).resolve().parent / "static" / "styles.css").stat().st_mtime)
 
 
 def _render_home(**context):
@@ -32,6 +33,11 @@ def _render_home(**context):
     }
     defaults.update(context)
     return render_template("index.html", **defaults)
+
+
+@app.context_processor
+def inject_asset_version():
+    return {"asset_v": ASSET_VERSION}
 
 
 def _normalize_cipher_input(value: str) -> str:
